@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: certbot-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: certbot-container
+          image: certbot/certbot:latest
+          command: ["certbot", "renew"]
+          volumeMounts:
+            - name: inventree-data
+              mountPath: /etc/letsencrypt
+      volumes:
+        - name: inventree-data
+          persistentVolumeClaim:
+            claimName: nfs-pvc         
+
+
+#          command:
+#            - certbot
+#          args:
+#            - certonly
+#            - --webroot
+#            - -w
+#            - /etc/letencrypt/letsencrypt  
+#            - -d
+#            - inventree.brsoft.io     

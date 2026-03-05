@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: inventree-db-migration
+spec:
+  template:
+    spec:
+      containers:
+        - name: inventree
+          image: inventree/inventree:1.1.3
+          command: ["invoke", "update"]
+          workingDir: /home/inventree
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            # Site Configuration (required for v0.15+)
+            - name: INVENTREE_SITE_URL
+              value: "https://inventree.brsoft.io"
+            - name: CSRF_TRUSTED_ORIGINS
+              value: "https://inventree.brsoft.io"
+            
+            # Database Configuration
+            - name: INVENTREE_DB_ENGINE
+              value: "mysql"
+            - name: INVENTREE_DB_HOST
+              value: "my-release-mariadb"
+            - name: INVENTREE_DB_NAME
+              value: "inventree"
+            - name: INVENTREE_DB_PORT
+              value: "3306"
+            - name: INVENTREE_DB_USER 
+              value: "inventree"
+            - name: INVENTREE_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: inventree-db-secret
+                  key: inventree-db-paasword
+          volumeMounts:
+            - name: inventree-data
+              mountPath: /home/inventree/data
+      restartPolicy: Never
+      volumes:
+        - name: inventree-data
+          persistentVolumeClaim:
+            claimName: nfs-pvc
